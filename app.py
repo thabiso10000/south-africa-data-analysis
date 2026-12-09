@@ -7,7 +7,7 @@ st.set_page_config(page_title="RSA Data Explorer", page_icon="🇿🇦", layout=
 st.title("🇿🇦 South Africa Data Explorer")
 st.markdown("Explore official Stats SA data on Unemployment, Divorce, Family Structures, and HIV.")
 
-# Create 4 Tabs now!
+# Create 4 Tabs
 tab1, tab2, tab3, tab4 = st.tabs(["📉 Unemployment", "💔 Divorce", "👨‍👩‍👧 Children", "🦠 HIV/AIDS"])
 
 # --- TAB 1: UNEMPLOYMENT ---
@@ -69,29 +69,30 @@ with tab4:
     st.header("HIV Prevalence in South Africa (Thembisa Model)")
     st.markdown("Estimated percentage of the total population living with HIV.")
     
-    # CHANGED: We are now looking for the CSV, not the Excel file
     csv_path = os.path.join("04_HIV", "hiv_data.csv")
     
     if os.path.exists(csv_path):
         try:
-            # CHANGED: Read the CSV instead of Excel
-            df_hiv = pd.read_csv(csv_path, skiprows=0)
+            # 1. Try reading by skipping 5 rows (standard for Thembisa)
+            df_hiv = pd.read_csv(csv_path, skiprows=5)
             df_hiv.columns = df_hiv.columns.str.strip()
             
+            # 2. Check if 'Year' exists
             if 'Year' in df_hiv.columns:
                 st.write("### HIV Prevalence Over Time (National Estimate)")
                 col_to_plot = df_hiv.columns[1]
                 df_hiv_clean = df_hiv[df_hiv['Year'] >= 2000]
                 
                 st.line_chart(df_hiv_clean.set_index('Year')[col_to_plot], color="#ff7f0e")
-                
                 st.divider()
                 st.metric(label="Total People Living with HIV (2025 Est.)", value="8.15 Million")
                 
                 with st.expander("See raw HIV model data"):
                     st.dataframe(df_hiv_clean, width='stretch')
             else:
-                st.warning("Could not find the 'Year' column in the CSV file.")
+                # FALLBACK: If 'Year' isn't found, show us what the columns ACTUALLY are
+                st.warning("Could not find the 'Year' column. Here are the first 5 rows of your data so we can see what the columns are called:")
+                st.dataframe(df_hiv.head())
                 
         except Exception as e:
             st.error(f"Error reading CSV file: {e}")
