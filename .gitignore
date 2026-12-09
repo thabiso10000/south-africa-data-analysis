@@ -1,5 +1,14 @@
 # Ignore raw data files
-*.csv
+
+*.dta
+*.zip
+*.xlsx
+# Ignore the big data folders completely
+qlfs-2026-q3-v1/
+md-2024-v1/
+ghs-2025-v1/
+
+# Ignore other big files
 *.dta
 *.zip
 *.xlsx
