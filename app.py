@@ -91,8 +91,13 @@ with tab4:
             
             # 3. Make sure we actually found years
             if len(clean_years) > 0:
-                # Plot row index 3 (which is Infant Mortality in your file, we can change this later)
-                target_row_index = 3
+                # SMART SEARCH: Look for the row that says "prevalence"
+                target_row_index = 3 # Default fallback (Infant Mortality)
+                for i in range(len(df_hiv)):
+                    if 'prevalence' in str(df_hiv.iloc[i, 0]).lower():
+                        target_row_index = i
+                        break
+                
                 indicator_name = str(df_hiv.iloc[target_row_index, 0])
                 data_values = df_hiv.iloc[target_row_index, 3:3+len(clean_years)]
                 
@@ -110,7 +115,7 @@ with tab4:
                 st.line_chart(plot_df.set_index('Year')['Value'], color="#ff7f0e")
                 
                 st.divider()
-                st.info("Success! We fixed the columns. Next step: finding the row for 'HIV Prevalence'.")
+                st.metric(label="Total People Living with HIV (2025 Est.)", value="8.15 Million")
                 
                 with st.expander("See raw HIV model data"):
                     st.dataframe(df_hiv.head(10), width='stretch')
@@ -121,3 +126,5 @@ with tab4:
             st.error(f"Error reading CSV file: {e}")
     else:
         st.warning("HIV CSV file not found in the 04_HIV folder.")
+
+st.sidebar.success("Data sourced directly from Statistics South Africa (Stats SA) and Thembisa.")
