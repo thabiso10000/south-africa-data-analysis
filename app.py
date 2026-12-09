@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import os
@@ -86,33 +87,37 @@ with tab4:
                     year_val = int(col)
                     clean_years.append(year_val)
                 except ValueError:
-                    # If it's "Unnamed: 54", it will fail the int conversion and we just skip it
                     pass
             
             # 3. Make sure we actually found years
             if len(clean_years) > 0:
                 # SMART SEARCH: Look for the row that says "prevalence"
-                target_row_index = 3 # Default fallback (Infant Mortality)
+                target_row_index = 3 # Default fallback
                 for i in range(len(df_hiv)):
                     if 'prevalence' in str(df_hiv.iloc[i, 0]).lower():
                         target_row_index = i
                         break
                 
                 indicator_name = str(df_hiv.iloc[target_row_index, 0])
-                data_values = df_hiv.iloc[target_row_index, 3:3+len(clean_years)]
                 
-                data_values = pd.to_numeric(data_values, errors='coerce')
+                # Get the data by extracting all columns that have a valid year
+                plot_data = []
+                for col_name, year in zip(raw_years, clean_years):
+                    if col_name in df_hiv.columns:
+                        val = pd.to_numeric(df_hiv.iloc[target_row_index][col_name], errors='coerce')
+                        if pd.notna(val):
+                            plot_data.append({'Year': year, 'Value': val})
                 
-                plot_df = pd.DataFrame({
-                    'Year': clean_years,
-                    'Value': data_values.values
-                }).dropna()
+                plot_df = pd.DataFrame(plot_data)
                 
                 # Filter for 2000 onwards
-                plot_df = plot_df[plot_df['Year'] >= 2000]
-                
-                st.write(f"### {indicator_name} Over Time")
-                st.line_chart(plot_df.set_index('Year')['Value'], color="#ff7f0e")
+                if not plot_df.empty:
+                    plot_df = plot_df[plot_df['Year'] >= 2000]
+                    
+                    st.write(f"### {indicator_name} Over Time")
+                    st.line_chart(plot_df.set_index('Year')['Value'], color="#ff7f0e")
+                else:
+                    st.warning("Found the row, but all values were empty. Thembisa might store this metric differently.")
                 
                 st.divider()
                 st.metric(label="Total People Living with HIV (2025 Est.)", value="8.15 Million")
