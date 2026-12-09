@@ -1,13 +1,14 @@
 import streamlit as st
 import pandas as pd
 import os
+import plotly.express as px
 
 st.set_page_config(page_title="RSA Data Explorer", page_icon="🇿🇦", layout="wide")
 
 st.title("🇿🇦 South Africa Data Explorer")
 st.markdown("Explore official Stats SA data on Unemployment, Divorce, Family Structures, and HIV.")
 
-# Create 5 Tabs now!
+# Create 5 Tabs
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["📉 Unemployment", "👶 Youth Unemployment", "💔 Divorce", "👨‍👩‍👧 Children", "🦠 HIV/AIDS"])
 
 # --- TAB 1: UNEMPLOYMENT ---
@@ -21,7 +22,40 @@ with tab1:
         col2.metric(label="Highest Province", value="Eastern Cape", delta="44.1%", delta_color="inverse")
         col3.metric(label="Lowest Province", value="Western Cape", delta="19.1%", delta_color="normal")
         st.divider()
-        st.bar_chart(df_unemp.set_index('Province'), color="#1f77b4")
+        
+        # --- NEW MAP CODE ---
+        prov_coords = {
+            'Western Cape': [-33.2277, 21.8569],
+            'Eastern Cape': [-32.2968, 26.4194],
+            'Northern Cape': [-29.0497, 21.8492],
+            'Free State': [-28.4541, 26.7968],
+            'KwaZulu-Natal': [-28.5306, 30.8958],
+            'North West': [-26.6638, 25.2837],
+            'Gauteng': [-26.2707, 28.1122],
+            'Mpumalanga': [-25.5650, 30.5279],
+            'Limpopo': [-23.4013, 29.4179]
+        }
+        df_unemp['Lat'] = df_unemp['Province'].map(lambda x: prov_coords.get(x, [0,0])[0])
+        df_unemp['Lon'] = df_unemp['Province'].map(lambda x: prov_coords.get(x, [0,0])[1])
+
+        fig = px.scatter_geo(
+            df_unemp, 
+            lat='Lat', 
+            lon='Lon', 
+            hover_name='Province',
+            size='Unemployment Rate (%)',
+            color='Unemployment Rate (%)',
+            color_continuous_scale='Reds',
+            projection='natural earth',
+        )
+        fig.update_geos(
+            center=dict(lat=-29, lon=24),
+            projection_scale=3, 
+            showcountries=True, 
+            countrycolor="gray"
+        )
+        st.plotly_chart(fig, use_container_width=True)
+        # --- END MAP CODE ---
         
         with st.expander("See raw data table"):
             st.dataframe(df_unemp, width='stretch')
@@ -41,15 +75,9 @@ with tab2:
     csv_path = os.path.join("01_Unemployment", "youth_unemployment.csv")
     if os.path.exists(csv_path):
         df_youth = pd.read_csv(csv_path)
-        
-        # Get the value
         youth_rate = df_youth['Percentage'].values[0]
-        
-        # Show the big metric
         st.metric(label="Youth Unemployment Rate", value=f"{youth_rate}%")
-        
         st.info("This is significantly higher than the national average of 33.7%. Youth unemployment is a critical challenge in South Africa.")
-        
         st.divider()
         st.dataframe(df_youth, width='stretch')
         
