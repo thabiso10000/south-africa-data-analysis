@@ -17,7 +17,7 @@ with tab1:
     if os.path.exists(csv_path):
         df_unemp = pd.read_csv(csv_path)
         st.bar_chart(df_unemp.set_index('Province'))
-        st.dataframe(df_unemp, use_container_width=True)
+        st.dataframe(df_unemp, width='stretch')
     else:
         st.warning("Unemployment data not found. Run the script first!")
 
@@ -27,7 +27,7 @@ with tab2:
     if os.path.exists(csv_path):
         df_div = pd.read_csv(csv_path)
         st.bar_chart(df_div.set_index('Reason'))
-        st.dataframe(df_div, use_container_width=True)
+        st.dataframe(df_div, width='stretch')
     else:
         st.warning("Divorce data not found.")
 
@@ -36,7 +36,7 @@ with tab3:
     csv_path = os.path.join("03_Children_Household", "children_living_arrangements.csv")
     if os.path.exists(csv_path):
         df_child = pd.read_csv(csv_path)
-        st.dataframe(df_child, use_container_width=True)
+        st.dataframe(df_child, width='stretch')
         st.info("Tip: We can add a pie chart here later if you want!")
     else:
         st.warning("Children data not found.")
