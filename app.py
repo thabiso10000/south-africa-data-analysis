@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import os
@@ -80,7 +79,7 @@ with tab4:
             # 1. Grab all column names starting from index 3
             raw_years = df_hiv.columns[3:]
             
-            # 2. Clean the years: Only keep columns that can be converted to a number
+            # 2. Clean the years
             clean_years = []
             for col in raw_years:
                 try:
@@ -89,18 +88,18 @@ with tab4:
                 except ValueError:
                     pass
             
-            # 3. Make sure we actually found years
+            # 3. Find the prevalence row and grab the NUMBERS below it
             if len(clean_years) > 0:
-                # SMART SEARCH: Look for the row that says "prevalence"
                 target_row_index = 3 # Default fallback
+                
+                # Look for the word "prevalence" in the first column
                 for i in range(len(df_hiv)):
                     if 'prevalence' in str(df_hiv.iloc[i, 0]).lower():
-                        target_row_index = i
+                        target_row_index = i + 1 # <--- THE FIX: We grab the row right below the title!
                         break
                 
-                indicator_name = str(df_hiv.iloc[target_row_index, 0])
-                
-                # Get the data by extracting all columns that have a valid year
+                # Extract the data
+                indicator_name = "HIV Prevalence (Mean)"
                 plot_data = []
                 for col_name, year in zip(raw_years, clean_years):
                     if col_name in df_hiv.columns:
@@ -110,20 +109,18 @@ with tab4:
                 
                 plot_df = pd.DataFrame(plot_data)
                 
-                # Filter for 2000 onwards
                 if not plot_df.empty:
                     plot_df = plot_df[plot_df['Year'] >= 2000]
-                    
                     st.write(f"### {indicator_name} Over Time")
                     st.line_chart(plot_df.set_index('Year')['Value'], color="#ff7f0e")
                 else:
-                    st.warning("Found the row, but all values were empty. Thembisa might store this metric differently.")
+                    st.warning("Still empty. We might need to grab row +2 or +3.")
                 
                 st.divider()
                 st.metric(label="Total People Living with HIV (2025 Est.)", value="8.15 Million")
                 
                 with st.expander("See raw HIV model data"):
-                    st.dataframe(df_hiv.head(10), width='stretch')
+                    st.dataframe(df_hiv.head(20), width='stretch')
             else:
                 st.error("Could not find any year columns.")
                 
