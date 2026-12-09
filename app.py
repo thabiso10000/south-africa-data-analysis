@@ -73,44 +73,49 @@ with tab4:
     
     if os.path.exists(csv_path):
         try:
-            # Read the CSV, using row 0 (the first row) as the column headers
             df_hiv = pd.read_csv(csv_path)
             df_hiv.columns = df_hiv.columns.str.strip()
             
-            # The years are in the columns, not the rows. 
-            # We need to extract the year columns (from column index 3 onwards)
-            year_columns = df_hiv.columns[3:] 
+            # 1. Grab all column names starting from index 3
+            raw_years = df_hiv.columns[3:]
             
-            # Let's find a specific indicator to plot. 
-            # In the screenshot, row 4 is "Infant mortality rate". 
-            # Let's find the row that contains "HIV prevalence" or "Total AIDS deaths".
-            # For now, let's just grab the first row of data (index 0) as a test.
+            # 2. Clean the years: Only keep columns that can be converted to a number
+            clean_years = []
+            for col in raw_years:
+                try:
+                    year_val = int(col)
+                    clean_years.append(year_val)
+                except ValueError:
+                    # If it's "Unnamed: 54", it will fail the int conversion and we just skip it
+                    pass
             
-            # We will plot the 4th row (index 3), which seems to be Infant Mortality in your screenshot
-            target_row_index = 3 
-            indicator_name = str(df_hiv.iloc[target_row_index, 0]) # Gets the name
-            data_values = df_hiv.iloc[target_row_index, 3:] # Gets the numbers
-            
-            # Convert values to numeric, ignoring errors
-            data_values = pd.to_numeric(data_values, errors='coerce')
-            
-            # Create a clean dataframe for plotting
-            plot_df = pd.DataFrame({
-                'Year': year_columns.astype(int),
-                'Value': data_values.values
-            }).dropna()
-            
-            # Filter for years 2000 onwards
-            plot_df = plot_df[plot_df['Year'] >= 2000]
-            
-            st.write(f"### {indicator_name} Over Time (National Estimate)")
-            st.line_chart(plot_df.set_index('Year')['Value'], color="#ff7f0e")
-            
-            st.divider()
-            st.info("Tip: Thembisa data is formatted horizontally. We selected the 4th row of data to plot. We can change this to 'HIV Prevalence' once we find its exact row!")
-            
-            with st.expander("See raw HIV model data"):
-                st.dataframe(df_hiv.head(10), width='stretch')
+            # 3. Make sure we actually found years
+            if len(clean_years) > 0:
+                # Plot row index 3 (which is Infant Mortality in your file, we can change this later)
+                target_row_index = 3
+                indicator_name = str(df_hiv.iloc[target_row_index, 0])
+                data_values = df_hiv.iloc[target_row_index, 3:3+len(clean_years)]
+                
+                data_values = pd.to_numeric(data_values, errors='coerce')
+                
+                plot_df = pd.DataFrame({
+                    'Year': clean_years,
+                    'Value': data_values.values
+                }).dropna()
+                
+                # Filter for 2000 onwards
+                plot_df = plot_df[plot_df['Year'] >= 2000]
+                
+                st.write(f"### {indicator_name} Over Time")
+                st.line_chart(plot_df.set_index('Year')['Value'], color="#ff7f0e")
+                
+                st.divider()
+                st.info("Success! We fixed the columns. Next step: finding the row for 'HIV Prevalence'.")
+                
+                with st.expander("See raw HIV model data"):
+                    st.dataframe(df_hiv.head(10), width='stretch')
+            else:
+                st.error("Could not find any year columns.")
                 
         except Exception as e:
             st.error(f"Error reading CSV file: {e}")
