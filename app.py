@@ -73,30 +73,41 @@ with tab4:
     
     if os.path.exists(csv_path):
         try:
-            # 1. Try reading by skipping 5 rows (standard for Thembisa)
-            df_hiv = pd.read_csv(csv_path, skiprows=5)
+            # 1. Read the file without skipping rows
+            df_raw = pd.read_csv(csv_path, header=None)
+            
+            # 2. Find the row index where the first column is exactly "Year"
+            header_row_index = 0
+            for i, row in df_raw.iterrows():
+                if str(row[0]).strip().lower() == 'year':
+                    header_row_index = i
+                    break
+            
+            # 3. Read the CSV again, this time skipping down to the correct header row
+            df_hiv = pd.read_csv(csv_path, skiprows=header_row_index)
             df_hiv.columns = df_hiv.columns.str.strip()
             
-            # 2. Check if 'Year' exists
+            # 4. Plot the chart!
             if 'Year' in df_hiv.columns:
                 st.write("### HIV Prevalence Over Time (National Estimate)")
+                # We select the first numeric column after "Year" to plot
                 col_to_plot = df_hiv.columns[1]
-                df_hiv_clean = df_hiv[df_hiv['Year'] >= 2000]
+                # Clean up data to ensure we only plot numbers
+                df_hiv[col_to_plot] = pd.to_numeric(df_hiv[col_to_plot], errors='coerce')
+                df_hiv_clean = df_hiv[df_hiv['Year'] >= 2000].dropna(subset=[col_to_plot])
                 
                 st.line_chart(df_hiv_clean.set_index('Year')[col_to_plot], color="#ff7f0e")
+                
                 st.divider()
                 st.metric(label="Total People Living with HIV (2025 Est.)", value="8.15 Million")
                 
                 with st.expander("See raw HIV model data"):
                     st.dataframe(df_hiv_clean, width='stretch')
             else:
-                # FALLBACK: If 'Year' isn't found, show us what the columns ACTUALLY are
-                st.warning("Could not find the 'Year' column. Here are the first 5 rows of your data so we can see what the columns are called:")
-                st.dataframe(df_hiv.head())
+                st.error("Even with the smart search, we couldn't find the word 'Year' in the first column.")
+                st.dataframe(df_raw.head(20)) # Show first 20 rows to debug
                 
         except Exception as e:
             st.error(f"Error reading CSV file: {e}")
     else:
         st.warning("HIV CSV file not found in the 04_HIV folder.")
-
-st.sidebar.success("Data sourced directly from Statistics South Africa (Stats SA) and Thembisa.")
