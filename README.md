@@ -3,9 +3,10 @@
 An interactive data dashboard built with Python and Streamlit, analyzing official socio-economic data from Statistics South Africa (Stats SA).
 
 ## 🚀 Live Demo
-**[Click here to view the live dashboard!](https://south-africa-data-analysis-mqdjjaldgzbvkhbzvzgw.streamlit.app/)**
 
-*(Tip: Add a screenshot of your dashboard here later!)*
+**[Click here to view the live dashboard!](https://south-africa-data-analysis-mqdjfjaldgzbvykhbzvzgw.streamlit.app/)**
+
+![Dashboard Screenshot](dashboard.png)
 
 ## 📊 What does this app do?
 This project uses raw microdata from Stats SA to calculate and visualize:
