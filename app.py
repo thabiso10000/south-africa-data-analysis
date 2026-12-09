@@ -69,33 +69,18 @@ with tab4:
     st.header("HIV Prevalence in South Africa (Thembisa Model)")
     st.markdown("Estimated percentage of the total population living with HIV.")
     
-    # Point to the Thembisa Excel file you downloaded
     excel_path = os.path.join("04_HIV", "ProvOutput5.0_final.xlsx")
     
     if os.path.exists(excel_path):
         try:
-            # We read the Excel file. Thembisa usually has the data in the first sheet.
-            # We skip the first few rows because they often contain titles/notes.
             df_hiv = pd.read_excel(excel_path, sheet_name=0, skiprows=6)
-            
-            # Clean up column names (remove trailing spaces)
             df_hiv.columns = df_hiv.columns.str.strip()
             
-            # We want to find the National Prevalence column. 
-            # Often it's called "National" or "Total". Let's look for the Year column first.
             if 'Year' in df_hiv.columns:
-                # If there is a specific column for national prevalence, use it. 
-                # If not, we will just show the first data column available.
                 st.write("### HIV Prevalence Over Time (National Estimate)")
-                
-                # Show the data in a line chart (using the first available data column after Year)
-                # Note: If the column name is different, you can change it here.
-                col_to_plot = df_hiv.columns[1] # Usually the first column after 'Year'
-                
-                # Filter data from 2000 onwards for a cleaner chart
+                col_to_plot = df_hiv.columns[1]
                 df_hiv_clean = df_hiv[df_hiv['Year'] >= 2000]
                 
-                # Create the line chart
                 st.line_chart(df_hiv_clean.set_index('Year')[col_to_plot], color="#ff7f0e")
                 
                 st.divider()
@@ -108,7 +93,7 @@ with tab4:
                 
         except Exception as e:
             st.error(f"Error reading Excel file: {e}")
-            st.info("Make sure 'openpyxl' is installed: pip install openpyxl")
+            st.info("Make sure 'openpyxl' is installed.")
     else:
         st.warning("HIV Excel file not found in the 04_HIV folder.")
 
