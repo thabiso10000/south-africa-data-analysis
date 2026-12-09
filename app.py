@@ -7,7 +7,8 @@ st.set_page_config(page_title="RSA Data Explorer", page_icon="🇿🇦", layout=
 st.title("🇿🇦 South Africa Data Explorer")
 st.markdown("Explore official Stats SA data on Unemployment, Divorce, Family Structures, and HIV.")
 
-tab1, tab2, tab3, tab4 = st.tabs(["📉 Unemployment", "💔 Divorce", "👨‍👩‍👧 Children", "🦠 HIV/AIDS"])
+# Create 5 Tabs now!
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["📉 Unemployment", "👶 Youth Unemployment", "💔 Divorce", "👨‍👩‍👧 Children", "🦠 HIV/AIDS"])
 
 # --- TAB 1: UNEMPLOYMENT ---
 with tab1:
@@ -25,7 +26,6 @@ with tab1:
         with st.expander("See raw data table"):
             st.dataframe(df_unemp, width='stretch')
         
-        # NEW: Download Button
         st.download_button(
             label="📥 Download Unemployment CSV",
             data=df_unemp.to_csv(index=False).encode('utf-8'),
@@ -35,8 +35,35 @@ with tab1:
     else:
         st.warning("Unemployment data not found.")
 
-# --- TAB 2: DIVORCE ---
+# --- TAB 2: YOUTH UNEMPLOYMENT ---
 with tab2:
+    st.header("Youth Unemployment (Ages 18-35)")
+    csv_path = os.path.join("01_Unemployment", "youth_unemployment.csv")
+    if os.path.exists(csv_path):
+        df_youth = pd.read_csv(csv_path)
+        
+        # Get the value
+        youth_rate = df_youth['Percentage'].values[0]
+        
+        # Show the big metric
+        st.metric(label="Youth Unemployment Rate", value=f"{youth_rate}%")
+        
+        st.info("This is significantly higher than the national average of 33.7%. Youth unemployment is a critical challenge in South Africa.")
+        
+        st.divider()
+        st.dataframe(df_youth, width='stretch')
+        
+        st.download_button(
+            label="📥 Download Youth Data CSV",
+            data=df_youth.to_csv(index=False).encode('utf-8'),
+            file_name='youth_unemployment.csv',
+            mime='text/csv',
+        )
+    else:
+        st.warning("Youth data not found.")
+
+# --- TAB 3: DIVORCE ---
+with tab3:
     st.header("Divorces by Reason (2024)")
     csv_path = os.path.join("02_Marriage_Divorce", "divorces_by_reason.csv")
     if os.path.exists(csv_path):
@@ -53,7 +80,6 @@ with tab2:
         with st.expander("See raw data table"):
             st.dataframe(df_div, width='stretch')
             
-        # NEW: Download Button
         st.download_button(
             label="📥 Download Divorce Reasons CSV",
             data=df_div.to_csv(index=False).encode('utf-8'),
@@ -63,8 +89,8 @@ with tab2:
     else:
         st.warning("Divorce data not found.")
 
-# --- TAB 3: CHILDREN ---
-with tab3:
+# --- TAB 4: CHILDREN ---
+with tab4:
     st.header("Living Arrangements of Children (2025)")
     csv_path = os.path.join("03_Children_Household", "children_living_arrangements.csv")
     if os.path.exists(csv_path):
@@ -79,7 +105,6 @@ with tab3:
         st.dataframe(df_child, width='stretch')
         st.bar_chart(df_child.set_index('Category'), y='Percentage', color="#2ca02c")
         
-        # NEW: Download Button
         st.download_button(
             label="📥 Download Children Data CSV",
             data=df_child.to_csv(index=False).encode('utf-8'),
@@ -89,8 +114,8 @@ with tab3:
     else:
         st.warning("Children data not found.")
 
-# --- TAB 4: HIV/AIDS ---
-with tab4:
+# --- TAB 5: HIV/AIDS ---
+with tab5:
     st.header("HIV Prevalence in South Africa (Thembisa Model)")
     st.markdown("Estimated percentage of the total population living with HIV.")
     
