@@ -1,0 +1,46 @@
+Unnamed: 0,Unnamed: 1
+,IMPORTANT INFORMATION FOR USERS WHO USE THESE STATISTICS
+,
+,Timing of outputs
+,"Model outputs that are stock variables (e.g. total HIV infections, population size, fraction of HIV-positive individuals receiving ART) are reported at the middle of each year."
+,"Model outputs that are flow variables (e.g. new HIV infections, AIDS deaths, total births, infant mortality rate) are calculated over the interval from the middle of the stated calendar year to the middle of the next calendar year."
+,"For example, if the number of AIDS deaths in the 1995 column is 28211, this means that there were 28211 AIDS deaths between mid-1995 and mid-1996."
+,
+,Quoting the model
+,"In general, we ask that users of the Thembisa model cite the most recent journal publication that describes the Thembisa model, when they quote outputs from the Thembisa model. "
+,Currently the recommended citation is the following:
+,"Johnson LF, et al. (2022) The effect of HIV programs in South Africa on national HIV incidence trends, 2000-2019. Journal of Acquired Immune Deficiency Syndromes. 90: 115-123"
+,"Alternatively, users may quote the reports on the Thembisa website. "
+,
+,Estimates versus projections
+,Estimates that are based on fitting the model to historic data are formatted in black.
+,"Projections, which are based on model extrapolations of past trends (and for which we have no data), are formatted in grey."
+,"Projections are based on the prevention and treatment programmes that are currently in place in South Africa, assuming trends in access to services and trends in sexual behaviour similar to those observed in the recent past. "
+,"Users should exercise caution in quoting these outputs that are formatted in grey, as they are projections based on past trends, and we lack recent data to confirm or validate these estimates."
+,
+,Confidence intervals
+,"95% confidence intervals reflect uncertainty about HIV transmission parameters, rates of HIV disease progression, HIV mortality and rates of HIV testing."
+,"The confidence intervals do not reflect uncertainty regarding demographic parameters (e.g. non-HIV mortality rates, fertility and migration), and this should be considered when citing demographic indicators such as the total population size and infant mortality rate."
+,The confidence intervals also do not reflect uncertainty regarding future changes in intervention rollout (e.g. PrEP uptake). Confidence intervals around projected HIV estimates should therefore be treated with caution.
+,
+,Aggregation of provincial estimates
+,"In most cases, the sum of the provincial totals for (e.g. total HIV infections) will not be exactly the same as the total reported for the country as a whole in the 'SA' sheet."
+,This is because the national model is calibrated independently of the provincial models and the national estimates are not calculated as the sum of the provincial estimates.
+,The national model is calibrated independently of the provincial models because many of the data sources are only available at a national level (or are only reported with age disaggregation at a national level).
+,"Users seeking to quote national statistics should obtain these from the 'SA' sheet rather than by summing the provinces, as the former estimates are considered more reliable."
+,
+,Comparison sheet
+,The Comparison sheet can be used to compare a single indicator across provinces and graph the relevant outputs.
+,"In cell D2, enter the row of the output you want to compare (see the sheets for any province to identify in which row the output is stored). Specify only the row in which the mean is specified."
+,"In cell D5, specify the year in which you want to compare the output across provinces."
+,"In cell D6, specify if the output is a stock variable (i.e. defined at a point in time, e.g. HIV prevalence) or a flow variable (i.e. defined over a period of time, e.g. HIV incidence)."
+,The graphs to the right will then display the trends in the indicator over time and the comparison (with 95% confidence intervals) in the year specified.
+,
+,Terminology
+,We use the terms male and female to indicate sex at birth. This does not reflect gender identity.
+,"We report numbers of transgender women (born male but identifying as women) and cis-gender men who have sex with men, but the model does not produce estimates for transgender men."
+,"Unless stated otherwise, the term adults refers to ages 15 years and older, while the term children refers to ages younger than 15 years."
+,Clients of sex workers are defined as males who have had sex with female sex workers in the last 12 months.
+,"The term ""sexually active"" means having had sex in the last 12 months."
+,"Vertical transmission is also sometimes referred to as ""mother-to-child transmission""."
+,An ART interruption is defined as a period of at least 1 month without ART (after having previously been on ART).

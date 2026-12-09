@@ -69,11 +69,13 @@ with tab4:
     st.header("HIV Prevalence in South Africa (Thembisa Model)")
     st.markdown("Estimated percentage of the total population living with HIV.")
     
-    excel_path = os.path.join("04_HIV", "ProvOutput5.0_final.xlsx")
+    # CHANGED: We are now looking for the CSV, not the Excel file
+    csv_path = os.path.join("04_HIV", "hiv_data.csv")
     
-    if os.path.exists(excel_path):
+    if os.path.exists(csv_path):
         try:
-            df_hiv = pd.read_excel(excel_path, sheet_name=0, skiprows=6)
+            # CHANGED: Read the CSV instead of Excel
+            df_hiv = pd.read_csv(csv_path, skiprows=0)
             df_hiv.columns = df_hiv.columns.str.strip()
             
             if 'Year' in df_hiv.columns:
@@ -89,12 +91,11 @@ with tab4:
                 with st.expander("See raw HIV model data"):
                     st.dataframe(df_hiv_clean, width='stretch')
             else:
-                st.warning("Could not find the 'Year' column in the Excel file.")
+                st.warning("Could not find the 'Year' column in the CSV file.")
                 
         except Exception as e:
-            st.error(f"Error reading Excel file: {e}")
-            st.info("Make sure 'openpyxl' is installed.")
+            st.error(f"Error reading CSV file: {e}")
     else:
-        st.warning("HIV Excel file not found in the 04_HIV folder.")
+        st.warning("HIV CSV file not found in the 04_HIV folder.")
 
 st.sidebar.success("Data sourced directly from Statistics South Africa (Stats SA) and Thembisa.")
