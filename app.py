@@ -23,7 +23,7 @@ with tab1:
         col3.metric(label="Lowest Province", value="Western Cape", delta="19.1%", delta_color="normal")
         st.divider()
         
-        # --- NEW MAP CODE ---
+        # --- MAP CODE ---
         prov_coords = {
             'Western Cape': [-33.2277, 21.8569],
             'Eastern Cape': [-32.2968, 26.4194],
@@ -50,13 +50,37 @@ with tab1:
         )
         fig.update_geos(
             center=dict(lat=-29, lon=24),
-            projection_scale=3, 
+            projection_scale=4, # Zoomed in a bit more for SA
             showcountries=True, 
             countrycolor="gray"
         )
         st.plotly_chart(fig, use_container_width=True)
         # --- END MAP CODE ---
+
+        # --- NEW: COMPARE PROVINCES TOOL ---
+        st.divider()
+        st.subheader("🔀 Compare Two Provinces")
         
+        all_provinces = df_unemp['Province'].tolist()
+        
+        col_a, col_b = st.columns(2)
+        with col_a:
+            prov_a = st.selectbox("Select Province A", all_provinces, index=0)
+        with col_b:
+            prov_b = st.selectbox("Select Province B", all_provinces, index=1)
+            
+        rate_a = df_unemp[df_unemp['Province'] == prov_a]['Unemployment Rate (%)'].values[0]
+        rate_b = df_unemp[df_unemp['Province'] == prov_b]['Unemployment Rate (%)'].values[0]
+        
+        col_metric_a, col_metric_b = st.columns(2)
+        with col_metric_a:
+            st.metric(label=f"{prov_a}", value=f"{rate_a}%")
+        with col_metric_b:
+            st.metric(label=f"{prov_b}", value=f"{rate_b}%")
+            
+        st.info(f"The difference in unemployment between **{prov_a}** and **{prov_b}** is **{abs(round(rate_a - rate_b, 1))}%**.")
+        # --- END OF COMPARE TOOL ---
+
         with st.expander("See raw data table"):
             st.dataframe(df_unemp, width='stretch')
         
