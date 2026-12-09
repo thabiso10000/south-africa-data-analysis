@@ -7,7 +7,6 @@ st.set_page_config(page_title="RSA Data Explorer", page_icon="🇿🇦", layout=
 st.title("🇿🇦 South Africa Data Explorer")
 st.markdown("Explore official Stats SA data on Unemployment, Divorce, Family Structures, and HIV.")
 
-# Create 4 Tabs
 tab1, tab2, tab3, tab4 = st.tabs(["📉 Unemployment", "💔 Divorce", "👨‍👩‍👧 Children", "🦠 HIV/AIDS"])
 
 # --- TAB 1: UNEMPLOYMENT ---
@@ -22,8 +21,17 @@ with tab1:
         col3.metric(label="Lowest Province", value="Western Cape", delta="19.1%", delta_color="normal")
         st.divider()
         st.bar_chart(df_unemp.set_index('Province'), color="#1f77b4")
+        
         with st.expander("See raw data table"):
             st.dataframe(df_unemp, width='stretch')
+        
+        # NEW: Download Button
+        st.download_button(
+            label="📥 Download Unemployment CSV",
+            data=df_unemp.to_csv(index=False).encode('utf-8'),
+            file_name='unemployment_by_province.csv',
+            mime='text/csv',
+        )
     else:
         st.warning("Unemployment data not found.")
 
@@ -41,8 +49,17 @@ with tab2:
         col3.metric(label="Top Specified Reason", value="Adultery", delta="4,527 cases")
         st.divider()
         st.bar_chart(df_div.set_index('Reason'), color="#ff4b4b")
+        
         with st.expander("See raw data table"):
             st.dataframe(df_div, width='stretch')
+            
+        # NEW: Download Button
+        st.download_button(
+            label="📥 Download Divorce Reasons CSV",
+            data=df_div.to_csv(index=False).encode('utf-8'),
+            file_name='divorces_by_reason.csv',
+            mime='text/csv',
+        )
     else:
         st.warning("Divorce data not found.")
 
@@ -61,6 +78,14 @@ with tab3:
         st.subheader("Percentage Breakdown")
         st.dataframe(df_child, width='stretch')
         st.bar_chart(df_child.set_index('Category'), y='Percentage', color="#2ca02c")
+        
+        # NEW: Download Button
+        st.download_button(
+            label="📥 Download Children Data CSV",
+            data=df_child.to_csv(index=False).encode('utf-8'),
+            file_name='children_living_arrangements.csv',
+            mime='text/csv',
+        )
     else:
         st.warning("Children data not found.")
 
@@ -76,12 +101,9 @@ with tab4:
             df_hiv = pd.read_csv(csv_path)
             df_hiv.columns = df_hiv.columns.str.strip()
             
-            # 1. Hardcode the exact row and column we found in Excel
-            # Row 376 in Excel is index 375 in Python (0-indexed)
             target_row_index = 375  
-            start_col_index = 3     # Column D is index 3
+            start_col_index = 3     
             
-            # 2. Get the years from the column headers
             raw_years = df_hiv.columns[start_col_index:]
             clean_years = []
             for col in raw_years:
@@ -91,23 +113,18 @@ with tab4:
                 except ValueError:
                     pass
             
-            # 3. Extract the exact data row
             data_values = df_hiv.iloc[target_row_index, start_col_index : start_col_index + len(clean_years)]
             data_values = pd.to_numeric(data_values, errors='coerce')
             
-            # 4. Create the dataframe for plotting
             plot_df = pd.DataFrame({
                 'Year': clean_years,
                 'Value': data_values.values
             }).dropna()
             
             if not plot_df.empty:
-                # Filter for 2000 onwards to make it look clean
                 plot_df = plot_df[plot_df['Year'] >= 2000]
                 st.write("### HIV Prevalence Over Time (National)")
                 st.line_chart(plot_df.set_index('Year')['Value'], color="#ff7f0e")
-            else:
-                st.error("Data was empty. Check the row index!")
             
             st.divider()
             st.metric(label="Total People Living with HIV (2025 Est.)", value="8.15 Million")
