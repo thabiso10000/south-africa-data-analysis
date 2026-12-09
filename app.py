@@ -5,11 +5,45 @@ import plotly.express as px
 
 st.set_page_config(page_title="RSA Data Explorer", page_icon="🇿🇦", layout="wide")
 
+
+# --- CUSTOM CSS ---
+st.markdown("""
+    <style>
+    /* Main background color */
+    .stApp {
+        background-color: #0E1117;
+    }
+    
+    /* Sidebar styling */
+    [data-testid="stSidebar"] {
+        background-color: #1a3622; /* Dark South African Green */
+        color: white;
+    }
+    
+    /* Make headers bolder */
+    h1, h2, h3 {
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+    }
+    
+    /* Metric styling */
+    [data-testid="stMetricValue"] {
+        color: #4CAF50 !important; /* Green text for metrics */
+        font-size: 2.5rem !important;
+    }
+    
+    /* Tab styling */
+    .stTabs [data-baseweb="tab"] {
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+    </style>
+""", unsafe_allow_html=True)
+# --- END CUSTOM CSS ---
+
 st.title("🇿🇦 South Africa Data Explorer")
 st.markdown("Explore official Stats SA data on Unemployment, Divorce, Family Structures, and HIV.")
-
-# Create 5 Tabs
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["📉 Unemployment", "👶 Youth Unemployment", "💔 Divorce", "👨‍👩‍👧 Children", "🦠 HIV/AIDS"])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(["📉 Unemployment", "👶 Youth Unemployment", "💔 Divorce", "👨‍👩‍👧 Children", "🦠 HIV/AIDS", "💬 Ask the Data"])
 
 # --- TAB 1: UNEMPLOYMENT ---
 with tab1:
@@ -213,5 +247,52 @@ with tab5:
             st.error(f"Error reading CSV file: {e}")
     else:
         st.warning("HIV CSV file not found in the 04_HIV folder.")
+
+        # --- TAB 6: DATA CHATBOT ---
+with tab6:
+    st.header("💬 Ask the Data")
+    st.markdown("Ask simple questions about the unemployment data (e.g., 'What is the rate in Gauteng?' or 'Which province is the highest?')")
+    
+    # Initialize chat history
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
+    # Display chat messages from history
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    # React to user input
+    if prompt := st.chat_input("Ask a question..."):
+        # Display user message
+        st.chat_message("user").markdown(prompt)
+        st.session_state.messages.append({"role": "user", "content": prompt})
+
+        # Generate response
+        prompt_lower = prompt.lower()
+        response = "I'm sorry, I only understand simple questions about the unemployment data right now! Try asking about a specific province."
+        
+        # Check if they asked for highest/lowest
+        if "highest" in prompt_lower:
+            response = "The province with the highest unemployment rate is **Eastern Cape** at **44.1%**."
+        elif "lowest" in prompt_lower:
+            response = "The province with the lowest unemployment rate is **Western Cape** at **19.1%**."
+        elif "national" in prompt_lower or "average" in prompt_lower:
+            response = "The national average unemployment rate is **33.7%**."
+        else:
+            # Check if they named a specific province
+            csv_path = os.path.join("01_Unemployment", "unemployment_by_province.csv")
+            if os.path.exists(csv_path):
+                df_unemp = pd.read_csv(csv_path)
+                for prov in df_unemp['Province']:
+                    if prov.lower() in prompt_lower:
+                        rate = df_unemp[df_unemp['Province'] == prov]['Unemployment Rate (%)'].values[0]
+                        response = f"The unemployment rate in **{prov}** is **{rate}%**."
+                        break
+
+        # Display assistant response
+        with st.chat_message("assistant"):
+            st.markdown(response)
+        st.session_state.messages.append({"role": "assistant", "content": response})
 
 st.sidebar.success("Data sourced directly from Statistics South Africa (Stats SA) and Thembisa.")
